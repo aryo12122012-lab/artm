@@ -1,0 +1,975 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#fff7ee">
+<title>ARYO TAMAS</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<style>
+  :root {
+    --orange-1: #ff6a00;
+    --orange-2: #ff8c00;
+    --orange-3: #f57c00;
+    --orange-deep: #e65100;
+    --orange-soft: rgba(255, 140, 0, 0.12);
+    --orange-border: rgba(255, 140, 0, 0.35);
+    --orange-border-strong: rgba(255, 120, 0, 0.55);
+
+    --ink: #2b1a0e;
+    --ink-soft: #5c4633;
+    --ink-dim: #8a7461;
+    --ink-faint: #b3a393;
+
+    --glass-bg: rgba(255, 255, 255, 0.62);
+    --glass-bg-strong: rgba(255, 255, 255, 0.82);
+    --glass-border: rgba(255, 255, 255, 0.9);
+    --glass-border-soft: rgba(255, 160, 60, 0.22);
+
+    --radius-xl: 28px;
+    --radius-lg: 20px;
+    --radius-md: 16px;
+
+    --shadow-card:
+      0 18px 45px -18px rgba(200, 110, 20, 0.35),
+      0 4px 14px -6px rgba(120, 70, 20, 0.12),
+      inset 0 1px 0 rgba(255, 255, 255, 0.85);
+  }
+
+  * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Vazirmatn', sans-serif;
+    -webkit-tap-highlight-color: transparent;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  html, body {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: #fff7ee;
+    color: var(--ink);
+    overscroll-behavior: none;
+  }
+
+  /* ===== Ambient Background ===== */
+  .bg-glow {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    background:
+      radial-gradient(55% 42% at 12% 10%, rgba(255, 170, 70, 0.28), transparent 70%),
+      radial-gradient(50% 38% at 90% 92%, rgba(255, 140, 40, 0.22), transparent 70%),
+      radial-gradient(70% 55% at 50% 45%, rgba(255, 220, 170, 0.35), transparent 75%),
+      linear-gradient(170deg, #fffaf3 0%, #fff1e0 50%, #ffead2 100%);
+  }
+
+  /* ===== Splash Screen ===== */
+  #splash {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background:
+      radial-gradient(80% 60% at 50% 28%, rgba(255, 240, 220, 0.55), transparent 70%),
+      linear-gradient(150deg, #ff8c1a 0%, #ff7a00 45%, #ff9e33 100%);
+    transition: opacity 0.65s cubic-bezier(.4,0,.2,1), visibility 0.65s;
+  }
+  #splash.hidden { opacity: 0; visibility: hidden; pointer-events: none; }
+
+  .splash-badge {
+    width: clamp(84px, 22vw, 108px);
+    height: clamp(84px, 22vw, 108px);
+    border-radius: 32px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: clamp(38px, 10vw, 48px);
+    background: rgba(255, 255, 255, 0.28);
+    border: 1px solid rgba(255, 255, 255, 0.55);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    box-shadow: 0 18px 45px -12px rgba(150, 60, 0, 0.5), inset 0 1px 0 rgba(255,255,255,0.6);
+    animation: badgeIn 0.9s cubic-bezier(.2,.9,.3,1.2) both;
+  }
+  @keyframes badgeIn {
+    0% { transform: scale(0.6) rotate(-12deg); opacity: 0; }
+    100% { transform: scale(1) rotate(0); opacity: 1; }
+  }
+
+  .splash-logo {
+    margin-top: 22px;
+    font-size: clamp(26px, 7.5vw, 42px);
+    font-weight: 800;
+    letter-spacing: 3px;
+    color: #fff;
+    text-shadow: 0 6px 26px rgba(140, 55, 0, 0.4);
+    animation: fadeUp 0.9s 0.15s both;
+  }
+  .splash-sub {
+    margin-top: 8px;
+    font-size: clamp(11px, 3vw, 14px);
+    font-weight: 400;
+    color: rgba(255, 255, 255, 0.92);
+    letter-spacing: 0.5px;
+    animation: fadeUp 0.9s 0.3s both;
+  }
+  @keyframes fadeUp {
+    0% { transform: translateY(14px); opacity: 0; }
+    100% { transform: translateY(0); opacity: 1; }
+  }
+
+  .splash-loader {
+    margin-top: 34px;
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    border: 3px solid rgba(255, 255, 255, 0.4);
+    border-top-color: #fff;
+    animation: spin 0.85s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* ===== Overlays ===== */
+  .overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 900;
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 26px;
+    text-align: center;
+    background: rgba(255, 247, 238, 0.78);
+    backdrop-filter: blur(18px) saturate(120%);
+    -webkit-backdrop-filter: blur(18px) saturate(120%);
+    animation: overlayIn 0.35s ease both;
+  }
+  .overlay.show { display: flex; }
+  @keyframes overlayIn { from { opacity: 0; } to { opacity: 1; } }
+
+  .overlay-card {
+    width: 100%;
+    max-width: 340px;
+    padding: clamp(24px, 6vw, 34px);
+    border-radius: var(--radius-xl);
+    background: var(--glass-bg-strong);
+    border: 1px solid var(--glass-border);
+    box-shadow: var(--shadow-card);
+    backdrop-filter: blur(24px) saturate(130%);
+    -webkit-backdrop-filter: blur(24px) saturate(130%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    animation: cardPop 0.45s cubic-bezier(.2,.9,.3,1.15) both;
+  }
+  @keyframes cardPop {
+    from { transform: translateY(18px) scale(0.96); opacity: 0; }
+    to { transform: translateY(0) scale(1); opacity: 1; }
+  }
+
+  .overlay-icon-wrap {
+    width: 76px;
+    height: 76px;
+    border-radius: 24px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 36px;
+    margin-bottom: 18px;
+    background: linear-gradient(145deg, rgba(255, 160, 50, 0.22), rgba(255, 130, 20, 0.1));
+    border: 1px solid var(--orange-border);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.7), 0 10px 26px -12px rgba(230, 110, 10, 0.5);
+  }
+  .overlay-title {
+    font-size: clamp(16px, 4.6vw, 20px);
+    font-weight: 700;
+    color: var(--orange-deep);
+    margin-bottom: 10px;
+  }
+  .overlay-text {
+    font-size: clamp(12px, 3.3vw, 14.5px);
+    font-weight: 400;
+    line-height: 1.9;
+    color: var(--ink-dim);
+  }
+  .overlay-btn {
+    margin-top: 22px;
+    padding: 12px 32px;
+    border-radius: 999px;
+    border: 1px solid var(--orange-border-strong);
+    background: linear-gradient(180deg, #ffb35c, #ff8c1a);
+    color: #fff;
+    font-size: 14px;
+    font-weight: 600;
+    font-family: 'Vazirmatn', sans-serif;
+    cursor: pointer;
+    transition: transform 0.18s ease, box-shadow 0.25s ease, filter 0.2s ease;
+    box-shadow: 0 10px 24px -10px rgba(230, 100, 0, 0.65), inset 0 1px 0 rgba(255,255,255,0.4);
+  }
+  .overlay-btn:active { transform: scale(0.95); }
+  .overlay-btn:hover { filter: brightness(1.05); }
+
+  /* ===== Main App ===== */
+  #app {
+    position: fixed;
+    inset: 0;
+    z-index: 1;
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: clamp(16px, 4vw, 28px);
+  }
+  #app.show { display: flex; }
+
+  .app-header {
+    position: absolute;
+    top: clamp(16px, 4vw, 26px);
+    left: 0;
+    right: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    pointer-events: none;
+  }
+  .app-title {
+    font-size: clamp(19px, 5.6vw, 27px);
+    font-weight: 800;
+    letter-spacing: 2.5px;
+    background: linear-gradient(180deg, #ff9a2e 0%, #e65100 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    filter: drop-shadow(0 3px 12px rgba(255, 140, 0, 0.3));
+  }
+  .app-tagline {
+    font-size: clamp(9.5px, 2.6vw, 11.5px);
+    font-weight: 400;
+    color: var(--ink-faint);
+    letter-spacing: 1px;
+  }
+
+  /* ===== Glass Card (Light) ===== */
+  .glass-card {
+    width: 100%;
+    max-width: 430px;
+    padding: clamp(20px, 5.5vw, 30px);
+    border-radius: var(--radius-xl);
+    background: var(--glass-bg);
+    border: 1px solid var(--glass-border);
+    box-shadow: var(--shadow-card);
+    backdrop-filter: blur(22px) saturate(140%);
+    -webkit-backdrop-filter: blur(22px) saturate(140%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: clamp(12px, 3.2vw, 18px);
+    position: relative;
+    overflow: hidden;
+  }
+  .glass-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 12%; right: 12%;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(255, 180, 90, 0.9), transparent);
+  }
+  .glass-card::after {
+    content: '';
+    position: absolute;
+    inset: auto -30% -50% -30%;
+    height: 60%;
+    background: radial-gradient(closest-side, rgba(255, 150, 40, 0.14), transparent);
+    pointer-events: none;
+  }
+
+  .id-block {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    position: relative;
+    z-index: 1;
+  }
+  .my-id-label {
+    font-size: clamp(10.5px, 2.9vw, 12px);
+    font-weight: 500;
+    color: var(--ink-dim);
+    letter-spacing: 0.3px;
+  }
+  .my-id-value {
+    position: relative;
+    font-size: clamp(18px, 5.4vw, 25px);
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    direction: ltr;
+    padding: 10px 24px;
+    border-radius: var(--radius-md);
+    color: var(--orange-deep);
+    background: linear-gradient(180deg, rgba(255, 180, 80, 0.28), rgba(255, 150, 50, 0.12));
+    border: 1px solid var(--orange-border);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.75), 0 10px 26px -14px rgba(230, 110, 10, 0.55);
+    user-select: all;
+    cursor: pointer;
+    transition: transform 0.2s ease, box-shadow 0.25s ease;
+    overflow: hidden;
+  }
+  .my-id-value:active { transform: scale(0.97); }
+  .my-id-value::after {
+    content: '';
+    position: absolute;
+    top: 0; bottom: 0;
+    width: 45%;
+    left: -60%;
+    background: linear-gradient(100deg, transparent, rgba(255,255,255,0.65), transparent);
+    animation: shimmer 3.2s ease-in-out infinite;
+  }
+  @keyframes shimmer {
+    0% { left: -60%; }
+    60%, 100% { left: 130%; }
+  }
+  .my-id-hint {
+    font-size: clamp(9.5px, 2.6vw, 11px);
+    font-weight: 400;
+    color: var(--ink-faint);
+    text-align: center;
+  }
+
+  .divider {
+    width: 100%;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(255, 160, 60, 0.4), rgba(255, 190, 110, 0.55), rgba(255, 160, 60, 0.4), transparent);
+    position: relative;
+    z-index: 1;
+  }
+
+  /* ===== Input ===== */
+  .input-row {
+    width: 100%;
+    position: relative;
+    z-index: 1;
+  }
+  .input-wrap {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 0 16px;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--glass-border-soft);
+    background: rgba(255, 255, 255, 0.7);
+    backdrop-filter: blur(10px);
+    transition: border-color 0.25s ease, box-shadow 0.25s ease, background 0.25s ease;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.9), 0 2px 8px -4px rgba(160, 90, 20, 0.12);
+  }
+  .input-wrap:focus-within {
+    border-color: rgba(255, 130, 20, 0.7);
+    background: rgba(255, 250, 244, 0.95);
+    box-shadow: 0 0 0 4px rgba(255, 140, 0, 0.14), 0 10px 26px -14px rgba(230, 110, 10, 0.5);
+  }
+  .input-icon {
+    font-size: 16px;
+    opacity: 0.7;
+    flex-shrink: 0;
+  }
+  .input-field {
+    flex: 1;
+    min-width: 0;
+    padding: clamp(13px, 3.4vw, 16px) 0;
+    border: none;
+    background: transparent;
+    color: var(--ink);
+    font-size: clamp(14px, 3.9vw, 16.5px);
+    font-weight: 600;
+    font-family: 'Vazirmatn', sans-serif;
+    outline: none;
+    direction: ltr;
+    text-align: left;
+    letter-spacing: 0.5px;
+  }
+  .input-field::placeholder {
+    color: rgba(150, 120, 95, 0.55);
+    font-weight: 400;
+    font-size: clamp(12px, 3.3vw, 14px);
+    letter-spacing: 0.5px;
+  }
+
+  /* ===== Buttons ===== */
+  .btn-primary {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    padding: clamp(14px, 3.7vw, 17px);
+    border-radius: var(--radius-md);
+    border: none;
+    background: linear-gradient(135deg, #ff8c1a 0%, #ff7a00 50%, #ffa733 100%);
+    color: #fff;
+    font-size: clamp(14px, 4vw, 16.5px);
+    font-weight: 700;
+    font-family: 'Vazirmatn', sans-serif;
+    letter-spacing: 0.3px;
+    cursor: pointer;
+    overflow: hidden;
+    transition: transform 0.18s ease, box-shadow 0.25s ease, filter 0.2s ease;
+    box-shadow: 0 12px 28px -10px rgba(230, 100, 0, 0.7), inset 0 1px 0 rgba(255,255,255,0.45);
+  }
+  .btn-primary::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, rgba(255,255,255,0.28), transparent 55%);
+    pointer-events: none;
+  }
+  .btn-primary:active {
+    transform: scale(0.975) translateY(1px);
+    box-shadow: 0 6px 16px -8px rgba(230, 100, 0, 0.6), inset 0 1px 0 rgba(255,255,255,0.35);
+  }
+  .btn-primary:hover { filter: brightness(1.05); }
+  .btn-primary:disabled {
+    opacity: 0.45;
+    filter: grayscale(0.2);
+    pointer-events: none;
+  }
+
+  .btn-outline {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    padding: clamp(12.5px, 3.4vw, 15px);
+    border-radius: var(--radius-md);
+    border: 1px solid var(--orange-border-strong);
+    background: linear-gradient(180deg, rgba(255, 180, 90, 0.16), rgba(255, 150, 50, 0.06));
+    backdrop-filter: blur(10px);
+    color: var(--orange-deep);
+    font-size: clamp(13.5px, 3.7vw, 15.5px);
+    font-weight: 600;
+    font-family: 'Vazirmatn', sans-serif;
+    cursor: pointer;
+    transition: transform 0.18s ease, background 0.25s ease, box-shadow 0.25s ease;
+    box-shadow: 0 6px 18px -12px rgba(230, 110, 10, 0.5), inset 0 1px 0 rgba(255,255,255,0.6);
+  }
+  .btn-outline:hover { background: linear-gradient(180deg, rgba(255, 180, 90, 0.26), rgba(255, 150, 50, 0.12)); }
+  .btn-outline:active { transform: scale(0.975) translateY(1px); }
+
+  /* ===== Call Screen ===== */
+  #callScreen {
+    position: fixed;
+    inset: 0;
+    z-index: 800;
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    background:
+      radial-gradient(70% 50% at 50% 18%, rgba(255, 180, 80, 0.28), transparent 70%),
+      linear-gradient(170deg, #fffaf3 0%, #fff1e0 50%, #ffead2 100%);
+  }
+  #callScreen.show { display: flex; }
+
+  .call-card {
+    width: 100%;
+    max-width: 380px;
+    padding: clamp(24px, 6.5vw, 36px);
+    border-radius: var(--radius-xl);
+    background: var(--glass-bg);
+    border: 1px solid var(--glass-border);
+    box-shadow: var(--shadow-card);
+    backdrop-filter: blur(24px) saturate(140%);
+    -webkit-backdrop-filter: blur(24px) saturate(140%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    animation: cardPop 0.5s cubic-bezier(.2,.9,.3,1.15) both;
+  }
+
+  .call-avatar {
+    position: relative;
+    width: clamp(96px, 26vw, 128px);
+    height: clamp(96px, 26vw, 128px);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: clamp(38px, 10vw, 50px);
+    background: linear-gradient(145deg, rgba(255, 180, 80, 0.4), rgba(255, 140, 40, 0.18));
+    border: 1.5px solid rgba(255, 140, 40, 0.55);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.7), 0 16px 36px -14px rgba(230, 110, 10, 0.55);
+    margin-bottom: 22px;
+  }
+  .call-avatar::before,
+  .call-avatar::after {
+    content: '';
+    position: absolute;
+    inset: -6px;
+    border-radius: 50%;
+    border: 1.5px solid rgba(255, 140, 40, 0.45);
+    animation: ripple 2.4s ease-out infinite;
+  }
+  .call-avatar::after { animation-delay: 1.2s; }
+  @keyframes ripple {
+    0% { transform: scale(1); opacity: 0.85; }
+    100% { transform: scale(1.32); opacity: 0; }
+  }
+
+  .call-status {
+    font-size: clamp(16px, 4.6vw, 20px);
+    font-weight: 700;
+    color: var(--orange-deep);
+    margin-bottom: 6px;
+    text-align: center;
+  }
+  .call-peer-id {
+    font-size: clamp(12px, 3.4vw, 14px);
+    font-weight: 500;
+    color: var(--ink-dim);
+    direction: ltr;
+    letter-spacing: 0.5px;
+    margin-bottom: 26px;
+  }
+
+  .call-actions {
+    display: flex;
+    gap: 18px;
+    align-items: center;
+  }
+  .call-btn {
+    width: clamp(62px, 16vw, 74px);
+    height: clamp(62px, 16vw, 74px);
+    border-radius: 50%;
+    border: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: clamp(24px, 6.6vw, 30px);
+    cursor: pointer;
+    transition: transform 0.16s ease, box-shadow 0.25s ease, background 0.25s ease;
+  }
+  .call-btn:active { transform: scale(0.9); }
+
+  .call-btn.hangup {
+    background: linear-gradient(145deg, #ff5a52, #e53935);
+    color: #fff;
+    box-shadow: 0 12px 28px -8px rgba(229,57,53,0.6), inset 0 1px 0 rgba(255,255,255,0.35);
+  }
+  .call-btn.mute {
+    background: rgba(255, 255, 255, 0.85);
+    backdrop-filter: blur(12px);
+    border: 1px solid var(--orange-border);
+    color: var(--orange-deep);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.9), 0 8px 20px -12px rgba(160, 90, 20, 0.3);
+  }
+  .call-btn.mute.muted {
+    background: linear-gradient(145deg, rgba(255, 170, 70, 0.55), rgba(255, 140, 40, 0.35));
+    border-color: rgba(255, 130, 20, 0.75);
+    box-shadow: 0 0 0 4px rgba(255, 140, 0, 0.16), inset 0 1px 0 rgba(255,255,255,0.5);
+  }
+
+  /* ===== Toast ===== */
+  #toast {
+    position: fixed;
+    bottom: 34px;
+    left: 50%;
+    transform: translateX(-50%) translateY(90px);
+    z-index: 950;
+    padding: 12px 24px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.9);
+    backdrop-filter: blur(18px) saturate(140%);
+    -webkit-backdrop-filter: blur(18px) saturate(140%);
+    border: 1px solid var(--orange-border-strong);
+    color: var(--orange-deep);
+    font-size: 12.5px;
+    font-weight: 600;
+    opacity: 0;
+    transition: all 0.38s cubic-bezier(.2,.9,.3,1.1);
+    pointer-events: none;
+    white-space: nowrap;
+    box-shadow: 0 14px 32px -12px rgba(200, 110, 20, 0.45), inset 0 1px 0 rgba(255,255,255,0.9);
+  }
+  #toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: 0.001ms !important; transition-duration: 0.001ms !important; }
+  }
+</style>
+</head>
+<body>
+
+<div class="bg-glow"></div>
+
+<!-- ===== Splash Screen ===== -->
+<div id="splash">
+  <div class="splash-badge">🎧</div>
+  <div class="splash-logo">ARYO TAMAS</div>
+  <div class="splash-sub">تماس صوتی امن و رایگان</div>
+  <div class="splash-loader"></div>
+</div>
+
+<!-- ===== No Internet Overlay ===== -->
+<div id="noInternetOverlay" class="overlay">
+  <div class="overlay-card">
+    <div class="overlay-icon-wrap">📡</div>
+    <div class="overlay-title">اتصال اینترنت قطع است</div>
+    <div class="overlay-text">برای استفاده از ARYO TAMAS لطفاً اتصال اینترنت خود را بررسی کرده و دوباره تلاش کنید.</div>
+    <button class="overlay-btn" onclick="location.reload()">تلاش مجدد</button>
+  </div>
+</div>
+
+<!-- ===== Portrait Only Overlay ===== -->
+<div id="portraitOverlay" class="overlay">
+  <div class="overlay-card">
+    <div class="overlay-icon-wrap">📱</div>
+    <div class="overlay-title">لطفاً دستگاه را عمودی نگه دارید</div>
+    <div class="overlay-text">ARYO TAMAS تنها در حالت عمودی (Portrait) قابل استفاده است. لطفاً صفحه را بچرخانید.</div>
+  </div>
+</div>
+
+<!-- ===== Main App ===== -->
+<div id="app">
+  <div class="app-header">
+    <div class="app-title">ARYO TAMAS</div>
+    <div class="app-tagline">تماس صوتی امن و رایگان</div>
+  </div>
+
+  <div class="glass-card">
+    <div class="id-block">
+      <div class="my-id-label">شناسه یکتای شما (برای همیشه ثابت)</div>
+      <div class="my-id-value" id="myIdDisplay">aryo0000</div>
+      <div class="my-id-hint">این شناسه را برای تماس به دوست خود بدهید</div>
+    </div>
+
+    <div class="divider"></div>
+
+    <div class="input-row">
+      <div class="input-wrap">
+        <span class="input-icon">🔗</span>
+        <input type="text" id="targetIdInput" class="input-field" placeholder="aryo1234" maxlength="12" autocomplete="off" spellcheck="false">
+      </div>
+    </div>
+
+    <button class="btn-primary" id="callBtn" disabled>📞 تماس صوتی</button>
+    <button class="btn-outline" id="copyIdBtn">📋 کپی شناسه من</button>
+  </div>
+</div>
+
+<!-- ===== Call Screen ===== -->
+<div id="callScreen">
+  <div class="call-card">
+    <div class="call-avatar">🎙️</div>
+    <div class="call-status" id="callStatusText">در حال تماس...</div>
+    <div class="call-peer-id" id="callPeerIdText"></div>
+
+    <div class="call-actions">
+      <button class="call-btn mute" id="muteBtn" title="قطع میکروفون">🔇</button>
+      <button class="call-btn hangup" id="hangupBtn" title="قطع تماس">📞</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== Toast ===== -->
+<div id="toast"></div>
+
+<script>
+(function() {
+  'use strict';
+
+  const STORAGE_KEY = 'aryo_tamas_user_id';
+  const ID_PREFIX = 'aryo';
+  const PEER_CONFIG = {
+    debug: 0,
+    config: {
+      iceServers: [
+        { urls: 'stun:stun.l.google.com:19302' },
+        { urls: 'stun:stun1.l.google.com:19302' },
+        { urls: 'stun:stun2.l.google.com:19302' }
+      ]
+    }
+  };
+
+  const splash = document.getElementById('splash');
+  const noInternetOverlay = document.getElementById('noInternetOverlay');
+  const portraitOverlay = document.getElementById('portraitOverlay');
+  const app = document.getElementById('app');
+  const callScreen = document.getElementById('callScreen');
+  const myIdDisplay = document.getElementById('myIdDisplay');
+  const targetIdInput = document.getElementById('targetIdInput');
+  const callBtn = document.getElementById('callBtn');
+  const copyIdBtn = document.getElementById('copyIdBtn');
+  const callStatusText = document.getElementById('callStatusText');
+  const callPeerIdText = document.getElementById('callPeerIdText');
+  const muteBtn = document.getElementById('muteBtn');
+  const hangupBtn = document.getElementById('hangupBtn');
+  const toastEl = document.getElementById('toast');
+
+  let myId = '';
+  let peer = null;
+  let currentCall = null;
+  let localStream = null;
+  let isMuted = false;
+  let callActive = false;
+  let splashDone = false;
+
+  function showToast(msg, duration) {
+    toastEl.textContent = msg;
+    toastEl.classList.add('show');
+    clearTimeout(toastEl._timer);
+    toastEl._timer = setTimeout(() => toastEl.classList.remove('show'), duration || 2500);
+  }
+
+  function generateNumericId() {
+    const num = Math.floor(1000 + Math.random() * 9000);
+    return ID_PREFIX + num;
+  }
+
+  function getOrCreateUserId() {
+    let stored = null;
+    try { stored = localStorage.getItem(STORAGE_KEY); } catch (e) {}
+    if (stored && /^aryo\d{4,}$/.test(stored)) return stored;
+    const newId = generateNumericId();
+    try { localStorage.setItem(STORAGE_KEY, newId); } catch (e) {}
+    return newId;
+  }
+
+  function checkInternet() { return navigator.onLine; }
+
+  function updateInternetOverlay() {
+    if (!checkInternet()) noInternetOverlay.classList.add('show');
+    else noInternetOverlay.classList.remove('show');
+  }
+
+  window.addEventListener('online', () => {
+    updateInternetOverlay();
+    if (splashDone && checkInternet()) initPeer();
+  });
+  window.addEventListener('offline', () => {
+    updateInternetOverlay();
+    if (callActive) endCall();
+  });
+
+  function checkPortrait() {
+    const isPortrait = window.innerHeight > window.innerWidth;
+    if (!isPortrait) portraitOverlay.classList.add('show');
+    else portraitOverlay.classList.remove('show');
+  }
+  window.addEventListener('resize', checkPortrait);
+  window.addEventListener('orientationchange', () => setTimeout(checkPortrait, 100));
+
+  function initPeer() {
+    if (peer && !peer.destroyed) return;
+    if (!checkInternet()) { showToast('اتصال اینترنت برقرار نیست'); return; }
+
+    try {
+      peer = new Peer(myId, PEER_CONFIG);
+
+      peer.on('open', (id) => {
+        console.log('PeerJS ready with ID:', id);
+        callBtn.disabled = false;
+      });
+
+      peer.on('error', (err) => {
+        console.error('PeerJS error:', err);
+        if (err.type === 'unavailable-id') {
+          const newId = generateNumericId();
+          try { localStorage.setItem(STORAGE_KEY, newId); } catch (e) {}
+          myId = newId;
+          myIdDisplay.textContent = myId;
+          peer.destroy();
+          peer = null;
+          setTimeout(initPeer, 500);
+        } else if (err.type === 'network') {
+          showToast('خطای شبکه. لطفاً اینترنت خود را بررسی کنید');
+          callBtn.disabled = true;
+        } else {
+          showToast('خطا در برقراری ارتباط');
+        }
+      });
+
+      peer.on('call', (incomingCall) => {
+        if (callActive) { incomingCall.close(); return; }
+        answerCall(incomingCall);
+      });
+
+      peer.on('disconnected', () => {
+        if (checkInternet() && peer && !peer.destroyed) peer.reconnect();
+      });
+
+    } catch (e) {
+      console.error('Failed to init PeerJS:', e);
+      showToast('خطا در راه‌اندازی سرویس تماس');
+    }
+  }
+
+  async function getLocalStream() {
+    if (localStream) return localStream;
+    try {
+      localStream = await navigator.mediaDevices.getUserMedia({
+        audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true },
+        video: false
+      });
+      return localStream;
+    } catch (err) {
+      console.error('Microphone error:', err);
+      if (err.name === 'NotAllowedError' || err.name === 'PermissionDeniedError') showToast('دسترسی به میکروفون داده نشد');
+      else if (err.name === 'NotFoundError') showToast('میکروفون پیدا نشد');
+      else showToast('خطا در دسترسی به میکروفون');
+      throw err;
+    }
+  }
+
+  function showCallScreen(peerId, statusText) {
+    callScreen.classList.add('show');
+    app.classList.remove('show');
+    callPeerIdText.textContent = peerId;
+    callStatusText.textContent = statusText || 'در حال تماس...';
+    callActive = true;
+    isMuted = false;
+    muteBtn.classList.remove('muted');
+    muteBtn.textContent = '🔇';
+  }
+
+  function hideCallScreen() {
+    callScreen.classList.remove('show');
+    app.classList.add('show');
+    callActive = false;
+    currentCall = null;
+  }
+
+  function endCall() {
+    if (currentCall) { try { currentCall.close(); } catch (e) {} currentCall = null; }
+    if (localStream) { localStream.getTracks().forEach(t => t.stop()); localStream = null; }
+    hideCallScreen();
+    showToast('تماس قطع شد');
+  }
+
+  async function makeCall() {
+    const targetId = targetIdInput.value.trim().toLowerCase();
+    if (!targetId) { showToast('لطفاً شناسه طرف مقابل را وارد کنید'); return; }
+    if (targetId === myId) { showToast('نمی‌توانید به خودتان تماس بگیرید'); return; }
+    if (!/^aryo\d{4,}$/.test(targetId)) { showToast('فرمت شناسه نامعتبر است (مثال: aryo1234)'); return; }
+    if (!checkInternet()) { showToast('اتصال اینترنت برقرار نیست'); return; }
+    if (!peer || peer.destroyed) { showToast('سرویس تماس آماده نیست. لطفاً منتظر بمانید'); return; }
+
+    callBtn.disabled = true;
+    try {
+      const stream = await getLocalStream();
+      showCallScreen(targetId, 'در حال تماس...');
+
+      const call = peer.call(targetId, stream);
+      if (!call) { showToast('امکان برقراری تماس نیست'); endCall(); callBtn.disabled = false; return; }
+
+      currentCall = call;
+
+      call.on('stream', (remoteStream) => {
+        const audio = new Audio();
+        audio.srcObject = remoteStream;
+        audio.play().catch(() => {});
+        callStatusText.textContent = 'در حال مکالمه';
+      });
+
+      call.on('close', () => { if (callActive) endCall(); });
+      call.on('error', (err) => { console.error('Call error:', err); showToast('خطا در تماس'); endCall(); });
+
+      setTimeout(() => {
+        if (callActive && currentCall === call && callStatusText.textContent === 'در حال تماس...') {
+          showToast('پاسخی داده نشد');
+          endCall();
+        }
+      }, 30000);
+
+    } catch (err) {
+      callBtn.disabled = false;
+      if (callActive) endCall();
+    }
+  }
+
+  async function answerCall(incomingCall) {
+    try {
+      const stream = await getLocalStream();
+      showCallScreen(incomingCall.peer, 'در حال اتصال...');
+      currentCall = incomingCall;
+      incomingCall.answer(stream);
+
+      incomingCall.on('stream', (remoteStream) => {
+        const audio = new Audio();
+        audio.srcObject = remoteStream;
+        audio.play().catch(() => {});
+        callStatusText.textContent = 'در حال مکالمه';
+      });
+      incomingCall.on('close', () => { if (callActive) endCall(); });
+      incomingCall.on('error', (err) => { console.error('Answer error:', err); endCall(); });
+
+    } catch (err) {
+      incomingCall.close();
+      showToast('خطا در پاسخ به تماس');
+    }
+  }
+
+  function toggleMute() {
+    if (!localStream) return;
+    const audioTrack = localStream.getAudioTracks()[0];
+    if (!audioTrack) return;
+    isMuted = !isMuted;
+    audioTrack.enabled = !isMuted;
+    if (isMuted) { muteBtn.classList.add('muted'); muteBtn.textContent = '🔊'; }
+    else { muteBtn.classList.remove('muted'); muteBtn.textContent = '🔇'; }
+  }
+
+  async function copyMyId() {
+    try {
+      await navigator.clipboard.writeText(myId);
+      showToast('شناسه شما کپی شد: ' + myId);
+    } catch (e) {
+      const ta = document.createElement('textarea');
+      ta.value = myId;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      showToast('شناسه شما کپی شد');
+    }
+  }
+
+  callBtn.addEventListener('click', makeCall);
+  copyIdBtn.addEventListener('click', copyMyId);
+  hangupBtn.addEventListener('click', endCall);
+  muteBtn.addEventListener('click', toggleMute);
+
+  targetIdInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') makeCall(); });
+
+  function init() {
+    myId = getOrCreateUserId();
+    myIdDisplay.textContent = myId;
+    updateInternetOverlay();
+    checkPortrait();
+
+    setTimeout(() => {
+      splash.classList.add('hidden');
+      splashDone = true;
+      if (!checkInternet()) return;
+      if (window.innerHeight > window.innerWidth) app.classList.add('show');
+      initPeer();
+    }, 2200);
+  }
+
+  init();
+})();
+</script>
+</body>
+</html>
